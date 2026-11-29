@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ATLASWAY — The Smart Way to Journey & Split</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:rgba(255,255,255,.72);--tx:#12202f;--mu:#5b6b7c;--bd:rgba(20,40,70,.14);--ac:#0d9488;--in:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1520;--card:rgba(28,40,58,.7);--tx:#e8eef6;--mu:#93a4b8;--bd:rgba(255,255,255,.14);--in:#162233}}
+:root[data-theme=dark]{--bg:#0d1520;--card:rgba(28,40,58,.7);--tx:#e8eef6;--mu:#93a4b8;--bd:rgba(255,255,255,.14);--in:#162233}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx);background-image:radial-gradient(circle at 10% 0,#0d948840,transparent 40%),radial-gradient(circle at 90% 10%,#6366f130,transparent 40%)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px}h1{font-size:20px;margin:0}
+nav button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit}nav button{background:var(--card);color:var(--tx);border:1px solid var(--bd)}nav button.on{background:var(--ac);color:#fff}
+main{max-width:1100px;margin:auto;padding:0 14px 40px;display:grid;gap:14px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:16px;padding:16px}
+input,select,textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit}label{font-size:12px;color:var(--mu);display:block;margin:6px 0 2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.sp{display:flex;gap:6px;align-items:center;margin:4px 0}.sp input[type=checkbox]{width:auto}.sp span{min-width:60px}
+.mu{color:var(--mu);font-size:13px}.bad{color:#dc2626}.ok{color:#059669}.tag{display:inline-block;font-size:11px;border:1px solid var(--bd);border-radius:20px;padding:1px 8px;margin:2px}
+.sc{font-weight:700;color:var(--ac);font-size:18px}.hid{display:none}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:5px;text-align:left;border-bottom:1px solid var(--bd)}
+#map{height:520px;border-radius:14px;background:#cfe3ee}.leaflet-container{overflow:hidden;position:relative;font:13px system-ui}.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-layer,.leaflet-zoom-box{position:absolute;left:0;top:0}.leaflet-tile{width:256px;height:256px;user-select:none}.leaflet-tile-container{position:absolute}.leaflet-map-pane{z-index:1}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-marker-pane{z-index:600}.leaflet-popup-pane{z-index:700}.leaflet-control-container .leaflet-top,.leaflet-control-container .leaflet-bottom{position:absolute;z-index:1000}.leaflet-top{top:0}.leaflet-left{left:0}.leaflet-control{margin:10px;float:left;clear:both;position:relative}.leaflet-bar a{display:block;width:30px;height:30px;line-height:30px;text-align:center;background:#fff;color:#000;border-bottom:1px solid #ccc;text-decoration:none}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{background:var(--in);color:var(--tx);padding:1px;border-radius:12px;text-align:left}.leaflet-popup-content{margin:12px;min-width:190px}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;margin:-10px auto 0;transform:rotate(45deg);background:var(--in)}.leaflet-popup-close-button{position:absolute;right:6px;top:4px;text-decoration:none;color:var(--mu)}.leaflet-interactive{cursor:pointer}.leaflet-attribution-flag{display:none}.leaflet-control-attribution{font-size:10px;background:#fffc;color:#000;padding:0 4px}.leaflet-bottom{bottom:0}.leaflet-right{right:0}.leaflet-right .leaflet-control{float:right}
+:root:root:root{--bg:#0a0d1a;--card:rgba(255,255,255,.88);--tx:#12202f;--mu:#566678;--bd:rgba(20,40,70,.16);--in:#fff}
+body{background:#0a0d1a;color:#e8eef6}#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}header,main{position:relative;z-index:1}
+.card{background:var(--card);color:var(--tx);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff99;box-shadow:0 0 0 1px #38bdf83a,0 0 28px #ec489924,0 12px 32px #0006}
+.brand,.hero h2,.stats b{font-family:'Space Grotesk','Plus Jakarta Sans',system-ui,sans-serif}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}.logo svg{width:46px;height:46px;transition:.35s;filter:drop-shadow(0 0 5px #38bdf899)}.logo:hover svg{transform:scale(1.14) rotate(14deg);filter:drop-shadow(0 0 10px #ec4899) drop-shadow(0 0 20px #38bdf8)}.wm{font-size:24px;letter-spacing:.08em;display:block;line-height:1}.wm i{font-style:normal;background:linear-gradient(90deg,#38bdf8,#ec4899,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}.logo small{font-size:11px;color:#a9b8d0;letter-spacing:.04em}
+nav button{background:#ffffff14;color:#e8eef6;border:1px solid #ffffff33;backdrop-filter:blur(8px);transition:.2s}nav button.on{background:linear-gradient(90deg,#38bdf8,#6366f1);border-color:transparent}.btn{background:linear-gradient(90deg,#6366f1,#0ea5e9);transition:.2s}.btn:hover,nav button:hover,.pill:hover{box-shadow:0 0 18px #38bdf8cc;transform:translateY(-1px)}
+.pill{display:flex;align-items:center;gap:7px;border-radius:20px;border:1px solid #ffffff44;background:#ffffff14;color:#e8eef6;padding:7px 14px;cursor:pointer;font:inherit}.dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:pl 1.4s infinite}.pill[aria-pressed=false] .dot{background:#64748b;box-shadow:none;animation:none}@keyframes pl{50%{transform:scale(1.6);opacity:.5}}
+.hero{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;padding:24px;border-radius:22px;color:#fff;border:1px solid #ffffff33;background:radial-gradient(circle at 88% 0,#ec489966,transparent 45%),radial-gradient(circle at 0 100%,#38bdf855,transparent 45%),linear-gradient(135deg,#0a0d1a,#23194a);box-shadow:0 0 40px #6366f144}.hero h2{margin:4px 0 14px;font-size:26px}.eyebrow{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#7dd3fc}.stats{display:flex;flex-wrap:wrap;gap:10px}.stats>div{background:#ffffff1a;backdrop-filter:blur(8px);border:1px solid #ffffff3a;border-radius:14px;padding:10px 16px}.stats small{display:block;color:#c7d2fe;font-size:12px}.stats b{font-size:22px}.qa{display:flex;flex-direction:column;gap:8px}.qa button{border:1px solid #ffffff44;border-radius:12px;padding:10px 16px;cursor:pointer;font:inherit;color:#fff;background:#ffffff14;transition:.2s}.qa button:hover{box-shadow:0 0 18px #ec4899aa;background:#ffffff26}
+.bdg{display:inline-block;padding:1px 9px;border-radius:20px;color:#fff;font-size:11px;font-weight:600}.b-blue{background:#2563eb}.b-or{background:#f97316}.b-am{background:#f59e0b;color:#222}.b-pu{background:#9333ea}.b-em{background:#10b981}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;margin:8px 0;background:linear-gradient(90deg,#38bdf822,#ec489922);border:1px solid #6366f133}.flow button{border:0;border-radius:10px;padding:6px 14px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#10b981,#059669);transition:.2s}.flow button:hover{box-shadow:0 0 14px #10b981cc}
+.mw{position:relative;padding:0!important;overflow:hidden}#map{height:74vh;min-height:560px;isolation:isolate;border-radius:16px}.ov{position:absolute;z-index:1001;color:#12202f}.sb{top:12px;left:12px;width:min(440px,calc(100% - 24px));display:flex;gap:6px;background:#fff;border-radius:28px;padding:5px;box-shadow:0 4px 18px #0005}.sb input{border:0;background:transparent}.lay{top:64px;right:12px;display:flex;gap:3px;background:#fff;border-radius:12px;padding:4px;box-shadow:0 4px 18px #0005;flex-wrap:wrap;max-width:240px}.lay button{border:0;background:transparent;padding:5px 8px;border-radius:8px;cursor:pointer;font:12px system-ui;color:#12202f}.lay .on{background:#6366f1;color:#fff}.chips{top:64px;left:12px;right:260px;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}.chips button{white-space:nowrap;border:0;border-radius:20px;padding:6px 12px;background:#fff;cursor:pointer;box-shadow:0 2px 8px #0004;font:13px system-ui;color:#12202f}.chips .on{background:#12202f;color:#fff}.fab{right:12px;bottom:34px;display:flex;flex-direction:column;gap:6px}.dr{top:0;right:0;bottom:0;width:min(340px,100%);background:#ffffffee;backdrop-filter:blur(14px);transform:translateX(105%);transition:.3s;overflow:auto;padding:14px;z-index:1002}.dr.open{transform:none}.rc{left:12px;bottom:34px;width:min(420px,calc(100% - 150px));background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 18px #0006}.toast{top:112px;left:50%;transform:translateX(-50%);background:#12202f;color:#fff;border-radius:20px;padding:7px 16px;font-size:13px}.pk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;font-size:15px;box-shadow:0 2px 8px #0007}.av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;border:2px solid #fff;box-shadow:0 0 12px #38bdf8}.pin-user-live{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;animation:ul 1.8s infinite}@keyframes ul{0%{box-shadow:0 0 0 0 #3b82f6bb}100%{box-shadow:0 0 0 24px #3b82f600}}@media(max-width:700px){.chips{right:12px;top:118px}.lay{top:64px;max-width:none;left:12px;right:auto}}
+.pin{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px #0006}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script></head><body>
+<header><a class="logo brand" href="#" onclick="return false" aria-label="ATLASWAY"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#ec4899"/></linearGradient><linearGradient id="lg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#fbbf24"/></linearGradient><radialGradient id="lg3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#ec4899"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="none" stroke="url(#lg1)" stroke-width="1.6" stroke-dasharray="3 4"/><ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-30 32 32)" fill="none" stroke="url(#lg2)" stroke-width="1.8"/><path d="M32 15L33.7 27.8 39.8 24.2 36.2 30.3 49 32 36.2 33.7 39.8 39.8 33.7 36.2 32 49 30.3 36.2 24.2 39.8 27.8 33.7 15 32 27.8 30.3 24.2 24.2 30.3 27.8Z" fill="url(#lg1)"/><circle cx="32" cy="32" r="3.4" fill="url(#lg3)"/><circle cx="32" cy="32" r="6" fill="#fbbf24" opacity=".25"/></svg><span><b class="wm">ATLAS<i>WAY</i></b><small>The Smart Way to Journey &amp; Split</small></span></a><nav><button data-t="exp" class="on">Expenses</button> <button data-t="guide">Guide</button> <button data-t="mapv">Map</button></nav>
+<button id="zipb" class="pill" title="Download the full project as a ZIP">⬇ Download Project (.ZIP)</button><button id="fxb" class="pill" aria-pressed="true"><i class="dot"></i>Live FX</button><select id="cur" style="width:auto" aria-label="Currency"></select></header>
+<main>
+<section class="hero"><div><div class="eyebrow">Trip dashboard</div><h2>Journey together. Split effortlessly.</h2><div class="stats"><div><small>Total Spent</small><b id="s1"></b></div><div><small>Average / Person</small><b id="s2"></b></div><div><small>Companions</small><b id="s3"></b></div></div></div><div class="qa"><button onclick="tab('exp');$('t').focus()">＋ Record Expense</button><button onclick="review([...S.spots].sort((a,b)=>score(b)-score(a))[0].id)">★ Write Review</button><button onclick="tab('mapv')">🗺 View Map</button></div></section>
+<section id="exp" class="g2">
+ <div class="card"><b>Log expense</b>
+  <label>Title</label><input id="t" placeholder="Dinner at...">
+  <div class="row"><div><label>Amount</label><input id="a" type="number" step="0.01" min="0"></div><div><label>Category</label><select id="c"><option>Stay/Hotel<option>Food/Dining<option>Transport<option>Cafes<option>Activities<option>Misc</select></div>
+  <div><label>Payer</label><select id="p"></select></div><div><label>Date</label><input id="d" type="date"></div></div>
+  <div class="row"><div><label>Location name</label><input id="ln"></div><div><label>Lat</label><input id="la" type="number" step="any"></div><div><label>Lng</label><input id="lo" type="number" step="any"></div></div>
+  <label>Split mode</label><select id="m"><option value="eq">Equal<option value="ex">Exact amounts<option value="pc">Percentage<option value="sh">Weighted shares</select>
+  <div id="sp"></div><div id="val" class="mu"></div><button class="btn" id="add" style="margin-top:8px">Add expense</button>
+  <hr><label>Companions (comma separated)</label><input id="ppl"></div>
+ <div><div class="card"><b>Settlement</b> <span class="mu">(greedy, ≤ N−1 transfers)</span><div id="set"></div></div>
+ <div class="card" style="margin-top:14px"><b>Expenses</b><div class="scroll" id="list"></div></div></div>
+</section>
+<section id="guide" class="hid"><div class="card row"><div><label>Category</label><select id="fc"><option value="">All<option>Hotels<option>Restaurants<option>Cafes<option>Heritage</select></div><div><label>Sort</label><select id="fs"><option value="s">Dynamic score<option value="p">Price (low)</option></select></div></div>
+<div class="g2" id="feed" style="margin-top:14px"></div>
+<div class="card hid" id="rv" style="margin-top:14px"><b id="rvt"></b><label>Stars</label><select id="rs"><option>5<option>4<option>3<option>2<option>1</select><label>Feedback</label><textarea id="rx"></textarea><div id="rtg" class="mu"></div><button class="btn" id="rsub" style="margin-top:8px">Submit review</button></div></section>
+<section id='mapv' class='hid'><div class='card mw'><div id='map'></div><div class='ov sb'><input id='q' placeholder='Search places, addresses, landmarks…' aria-label='Search'><button class='btn' id='qb'>Search</button></div><div class='ov lay' id='lay'></div><div class='ov chips' id='chips'></div><div class='ov fab'><button class='btn' id='bme'>📍 Live GPS</button><button class='btn' id='bscan'>📡 Scan area</button><button class='btn' id='bfr'>👥 Radar</button></div><aside class='ov dr' id='dr'></aside><div class='ov rc hid' id='rc'></div><div class='ov toast hid' id='toast'></div></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CUR={USD:'$',EUR:'€',INR:'₹',GBP:'£',JPY:'¥',AUD:'A$'},TAGS=['Budget Friendly','Scenic Views','Must Visit'],COL={Hotels:'#2563eb',Restaurants:'#f97316',Cafes:'#f59e0b',Heritage:'#9333ea',exp:'#10b981'};
+const seed=[['Rambagh Palace','Hotels',4,26.8956,75.8081,'Book the garden-view suite; afternoon tea is open to non-guests.',9,43],['Zostel Jaipur','Hotels',1,26.9170,75.7870,'Rooftop common area is the best place to find travel buddies.',30,126],['Laxmi Misthan Bhandar','Restaurants',2,26.9189,75.8277,'Try the ghewar and pyaaz kachori; go before 11am.',60,264],['Anokhi Café','Cafes',2,26.9040,75.8040,'Order the pasta of the day and browse the block-print shop upstairs.',20,88],['Indian Coffee House','Cafes',1,26.9160,75.8190,'Cheap filter coffee and old-world waiters; great for a budget break.',25,100],['Amber Fort','Heritage',2,26.9855,75.8513,'Arrive at opening to beat crowds; take the Sheesh Mahal tour.',50,235]].map((s,i)=>({id:'s'+i,name:s[0],cat:s[1],price:s[2],lat:s[3],lng:s[4],tip:s[5],n:s[6],sum:s[7],tags:{},rev:[]}));
+let S={people:['Alex','Maya','Sam'],ex:[],spots:seed,cur:'USD'};
+try{const r=JSON.parse(localStorage.getItem('vs1'));if(r)S=r}catch(e){}
+const save=()=>{try{localStorage.setItem('vs1',JSON.stringify(S))}catch(e){}};
+const money=n=>(S.cur==='JPY'?Math.round(n):n.toFixed(2)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')&&CUR[S.cur]+(S.cur==='JPY'?Math.round(n):n.toFixed(2));
+const score=s=>{const R=s.n?s.sum/s.n:0;return(R*s.n+4.2*2)/(s.n+2)};
+function split(amt,mode,vals,inc){const w=inc.map(p=>mode==='eq'?1:+vals[p]||0),res={};
+ if(mode==='ex'){inc.forEach((p,i)=>res[p]=w[i]);return res}
+ const tot=mode==='pc'?100:w.reduce((a,b)=>a+b,0)||1;inc.forEach((p,i)=>res[p]=Math.round(amt*100*w[i]/tot)/100);
+ if(mode!=='pc'||1){const d=Math.round((amt-Object.values(res).reduce((a,b)=>a+b,0))*100)/100;if(inc.length)res[inc[0]]=Math.round((res[inc[0]]+d)*100)/100}return res}
+function settle(){const b={};S.people.forEach(p=>b[p]=0);S.ex.forEach(e=>{b[e.payer]=(b[e.payer]||0)+e.amt;for(const p in e.owed)b[p]=(b[p]||0)-e.owed[p]});
+ const cr=[],de=[];for(const p in b){const v=Math.round(b[p]*100)/100;if(v>.004)cr.push([p,v]);else if(v<-.004)de.push([p,-v])}
+ const out=[];while(cr.length&&de.length){cr.sort((a,b)=>b[1]-a[1]);de.sort((a,b)=>b[1]-a[1]);const m=Math.min(cr[0][1],de[0][1]);out.push([de[0][0],cr[0][0],m]);cr[0][1]=Math.round((cr[0][1]-m)*100)/100;de[0][1]=Math.round((de[0][1]-m)*100)/100;if(!cr[0][1])cr.shift();if(!de[0][1])de.shift()}return out}
+function tab(t){['exp','guide','mapv'].forEach(i=>$(i).classList.toggle('hid',i!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='mapv'){drawMap();setTimeout(()=>map.invalidateSize(),50)}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('cur').innerHTML=Object.keys(CUR).map(k=>`<option>${k}`).join('');$('cur').value=S.cur;$('cur').onchange=e=>{S.cur=e.target.value;save();render()};
+$('d').value=new Date().toISOString().slice(0,10);$('ppl').value=S.people.join(', ');
+$('ppl').onchange=e=>{const l=[...new Set(e.target.value.split(',').map(x=>x.trim()).filter(Boolean))];if(l.length>1){S.people=l;save();render()}};
+function spUI(){const m=$('m').value,lab={eq:'',ex:'amount',pc:'%',sh:'shares'}[m];$('sp').innerHTML=S.people.map(p=>`<div class="sp"><input type="checkbox" checked data-p="${esc(p)}"><span>${esc(p)}</span>${m==='eq'?'':`<input data-v="${esc(p)}" type="number" step="any" min="0" placeholder="${lab}" value="${m==='sh'?1:''}">`}</div>`).join('');$('sp').oninput=val;$('a').oninput=val;val()}
+function cur(){const amt=+$('a').value||0,m=$('m').value,inc=[...document.querySelectorAll('[data-p]')].filter(c=>c.checked).map(c=>c.dataset.p),vals={};document.querySelectorAll('[data-v]').forEach(i=>vals[i.dataset.v]=i.value);return{amt,m,inc,vals}}
+function val(){const{amt,m,inc,vals}=cur(),s=inc.reduce((a,p)=>a+(+vals[p]||0),0);let msg='',ok=inc.length>0;
+ if(m==='ex'){ok=ok&&Math.abs(s-amt)<.005;msg=`Sum ${s.toFixed(2)} of ${amt.toFixed(2)}`}else if(m==='pc'){ok=ok&&Math.abs(s-100)<.005;msg=`Total ${s}% (must be 100)`}else if(m==='sh'){ok=ok&&s>0;msg=`${s} shares`}else msg=`${inc.length} people`;
+ $('val').className=ok?'ok':'bad';$('val').textContent=msg;return ok}
+$('m').onchange=spUI;
+$('add').onclick=()=>{const{amt,m,inc,vals}=cur();if(!$('t').value.trim()||amt<=0)return alert('Title and positive amount required');if(!val())return alert('Fix the split first');
+ S.ex.push({id:Date.now(),title:$('t').value.trim(),amt,cat:$('c').value,payer:$('p').value,date:$('d').value,loc:$('ln').value,lat:parseFloat($('la').value),lng:parseFloat($('lo').value),owed:split(amt,m,vals,inc),mode:m});
+ ['t','a','ln','la','lo'].forEach(i=>$(i).value='');save();render()};
+function render(){$('p').innerHTML=S.people.map(p=>`<option>${esc(p)}`).join('');spUI();
+ window.SL=settle();$('set').innerHTML=SL.map(([f,t,a],i)=>`<div class="flow"><span><b>${esc(f)}</b> pays <b>${esc(t)}</b> <b>${money(a)}</b></span><button onclick="settleUp(${i})">Settle</button></div>`).join('')||'<div class="mu">All settled 🎉</div>';
+ const tot=S.ex.filter(e=>e.cat!=='Settlement').reduce((a,e)=>a+e.amt,0);$('s1').textContent=money(tot);$('s2').textContent=money(tot/S.people.length);$('s3').textContent=S.people.length;
+ $('list').innerHTML=S.ex.length?`<table><tr><th>Item<th>Amt<th>Payer<th>Split<th></tr>${S.ex.map(e=>`<tr><td>${esc(e.title)}<div class="mu"><span class="bdg ${cc(e.cat)}">${esc(e.cat)}</span> · ${esc(e.date)} ${esc(e.loc||'')}</div><td>${money(e.amt)}<td>${esc(e.payer)}<td class="mu">${e.mode}<td><button onclick="del(${e.id})">✕</button></tr>`).join('')}</table>`:'<div class="mu">No expenses yet.</div>';feed()}
+window.del=id=>{S.ex=S.ex.filter(e=>e.id!==id);save();render()};
+let rsel=null,rtags=new Set();
+function feed(){const c=$('fc').value,sort=$('fs').value;let l=S.spots.filter(s=>!c||s.cat===c);l.sort((a,b)=>sort==='p'?a.price-b.price:score(b)-score(a));
+ $('feed').innerHTML=l.map((s,i)=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>#${i+1} ${esc(s.name)}</b><span class="sc">${score(s).toFixed(2)}</span></div><div class="mu"><span class="bdg ${cc(s.cat)}">${s.cat}</span> · ${'$'.repeat(s.price)} · ${s.n?(s.sum/s.n).toFixed(1):'–'}★ (${s.n}) · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</div><p>💡 <i>${esc(s.tip)}</i></p><div>${Object.entries(s.tags).map(([t,n])=>`<span class="tag">${esc(t)} ×${n}</span>`).join('')}</div>${s.rev.slice(-2).map(r=>`<div class="mu">“${esc(r)}”</div>`).join('')}<button class="btn" style="margin-top:6px" onclick="review('${s.id}')">Write review</button></div>`).join('')}
+$('fc').onchange=$('fs').onchange=feed;
+window.review=id=>{rsel=S.spots.find(s=>s.id===id);rtags=new Set();tab('guide');$('rv').classList.remove('hid');$('rvt').textContent='Review: '+rsel.name;$('rx').value='';
+ $('rtg').innerHTML=TAGS.map(t=>`<label style="display:inline"><input type="checkbox" style="width:auto" value="${t}"> ${t}</label> `).join('');$('rv').scrollIntoView({behavior:'smooth'})};
+$('rtg').onchange=e=>{e.target.checked?rtags.add(e.target.value):rtags.delete(e.target.value)};
+$('rsub').onclick=()=>{if(!rsel)return;rsel.n++;rsel.sum+=+$('rs').value;rtags.forEach(t=>rsel.tags[t]=(rsel.tags[t]||0)+1);if($('rx').value.trim())rsel.rev.push($('rx').value.trim());$('rv').classList.add('hid');save();feed()};
+let map,layer,pin;
+window.logHere=(la,lo,n)=>{$('la').value=la;$('lo').value=lo;$('ln').value=n||'Dropped pin';tab('exp')};
+function drawMap(){if(!map){map=L.map('map',{doubleClickZoom:false}).setView([26.92,75.82],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);
+ map.on('dblclick',e=>{const la=e.latlng.lat.toFixed(5),lo=e.latlng.lng.toFixed(5);if(pin)map.removeLayer(pin);pin=L.marker(e.latlng).addTo(map).bindPopup(`<b>Dropped pin</b><br>${la}, ${lo}<br><button class="btn" onclick="logHere(${la},${lo})">Log Expense Here</button>`).openPopup()})}
+ layer.clearLayers();const ic=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[18,18],iconAnchor:[9,9]});
+ S.spots.forEach(s=>L.marker([s.lat,s.lng],{icon:ic(COL[s.cat])}).addTo(layer).bindPopup(`<b>${esc(s.name)}</b><br>${s.cat} · ${'$'.repeat(s.price)} · ${score(s).toFixed(2)}<br><i>${esc(s.tip)}</i><br><button class="btn" onclick="review('${s.id}')">Write Review</button> <button class="btn" onclick="logHere(${s.lat},${s.lng},'${esc(s.name).replace(/&#39;/g,'')}')">Log Expense Here</button>`));
+ S.ex.filter(e=>typeof e.lat==='number'&&isFinite(e.lat)&&typeof e.lng==='number'&&isFinite(e.lng)).forEach(e=>L.marker([e.lat,e.lng],{icon:ic(COL.exp)}).addTo(layer).bindPopup(`<b>${esc(e.title)}</b><br>${money(e.amt)} · ${esc(e.payer)}`))}
+const CC={'Stay/Hotel':'b-blue',Hotels:'b-blue','Food/Dining':'b-or',Restaurants:'b-or',Cafes:'b-am',Activities:'b-pu',Heritage:'b-pu'};window.cc=c=>CC[c]||'b-em';
+window.settleUp=i=>{const t=SL[i];if(!t)return;S.ex.push({id:Date.now(),title:`Settlement: ${t[0]} → ${t[1]}`,amt:t[2],cat:'Settlement',payer:t[0],date:new Date().toISOString().slice(0,10),loc:'',lat:null,lng:null,owed:{[t[1]]:t[2]},mode:'ex'});save();render()};
+(()=>{const cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);const x=cv.getContext('2d'),b=$('fxb');let W,H,N=[],O=[],mx=-999,my=-999,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,raf=0;
+const rs=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);N=Array.from({length:Math.round(Math.min(90,W*H/15000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.4+.7}));O=['#6366f1','#22d3ee','#d946ef','#4f46e5'].map(c=>({c,x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.max(W,H)*.32}));if(!on)x.clearRect(0,0,W,H)};
+function fr(){x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';x.globalAlpha=.2;for(const o of O){o.x+=o.vx;o.y+=o.vy;if(o.x<0||o.x>W)o.vx*=-1;if(o.y<0||o.y>H)o.vy*=-1;const g=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);g.addColorStop(0,o.c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+x.globalAlpha=1;x.lineWidth=1;for(const n of N){n.x+=n.vx;n.y+=n.vy;if(n.x<0)n.x=W;if(n.x>W)n.x=0;if(n.y<0)n.y=H;if(n.y>H)n.y=0}
+for(let i=0;i<N.length;i++){const a=N[i];for(let j=i+1;j<N.length;j++){const c=N[j],d=Math.hypot(a.x-c.x,a.y-c.y);if(d<120){x.strokeStyle=`rgba(165,180,252,${.22*(1-d/120)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke()}}
+const m=Math.hypot(a.x-mx,a.y-my),h=m<170;if(h){x.strokeStyle=`rgba(34,211,238,${.7*(1-m/170)})`;x.shadowColor='#22d3ee';x.shadowBlur=8;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(mx,my);x.stroke();x.shadowBlur=0}
+x.fillStyle=h?'#67e8f9':'rgba(224,231,255,.8)';x.beginPath();x.arc(a.x,a.y,h?a.r*1.8:a.r,0,7);x.fill()}
+x.globalCompositeOperation='source-over';raf=requestAnimationFrame(fr)}
+const set=v=>{on=v;b.setAttribute('aria-pressed',v);cancelAnimationFrame(raf);v?fr():x.clearRect(0,0,W,H)};b.onclick=()=>set(!on);addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});addEventListener('resize',rs);rs();set(on)})();
+const TY=[['all','All'],['Hotels','🏨 Hotels'],['Restaurants','🍽️ Food & Dining'],['Cafes','☕ Cafes'],['Heritage','🏛️ Sights'],['hosp','🏥 Hospitals (24/7)'],['fuel','⛽ Petrol & EV'],['exp','💰 Logged Expenses'],['fr','👥 Friends Radar']],EM={Hotels:'🏨',Restaurants:'🍽️',Cafes:'☕',Heritage:'🏛️',hosp:'🏥',fuel:'⛽',exp:'💰'},TC=Object.assign({hosp:'#ef4444',fuel:'#14b8a6'},COL);
+const LAY={Streets:['https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap'],Satellite:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','Tiles © Esri'],'Cyber Night':['https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png','© OSM © CARTO'],Terrain:['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png','© OpenTopoMap']};
+const POI=[{n:'SMS Hospital (Trauma Centre)',t:'hosp',la:26.9055,lo:75.8180,i:'24/7 trauma & emergency · Ambulance 102 · 24h pharmacy'},{n:'Fortis Escorts Hospital',t:'hosp',la:26.8460,lo:75.8030,i:'24/7 emergency · Ambulance hotline 108'},{n:'Indian Oil Pump (XP95)',t:'fuel',la:26.9120,lo:75.7950,i:'Open 24h · XP95 petrol, diesel · free tyre air'},{n:'EV Fast Charging Hub',t:'fuel',la:26.9010,lo:75.8120,i:'DC fast charger · CCS2 / Type 2 · 24h'}];
+let flt='all',base,me=null,meM,accC,watch=null,F={},FM={},fg,REG=[],routeL=[],dyn=[];
+const hv=(a,b,c,d)=>{const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))},dt=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km',AV=p=>'hsl('+(p.charCodeAt(0)*47%360)+',70%,48%)',ok=v=>typeof v==='number'&&isFinite(v);
+const ref=()=>me||(map?{lat:map.getCenter().lat,lng:map.getCenter().lng}:{lat:26.92,lng:75.82});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hid');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hid'),3500)}
+function items(){const a=[];S.spots.forEach(s=>a.push({n:s.name,t:s.cat,la:s.lat,lo:s.lng,i:'$'.repeat(s.price)+' · score '+score(s).toFixed(2),tip:s.tip,id:s.id}));POI.forEach(p=>a.push(p));dyn.forEach(p=>a.push(p));S.ex.filter(e=>ok(e.lat)&&ok(e.lng)).forEach(e=>a.push({n:e.title,t:'exp',la:e.lat,lo:e.lng,i:money(e.amt)+' · paid by '+e.payer}));return a}
+function mk(it){const k=REG.push(it)-1;return L.marker([it.la,it.lo],{icon:L.divIcon({className:'',html:`<div class='pk' style='background:${TC[it.t]}'>${EM[it.t]}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).bindPopup(`<b>${esc(it.n)}</b><br><span class='bdg' style='background:${TC[it.t]}'>${EM[it.t]} ${it.t==='exp'?'Expense':esc(it.t)}</span><div class='mu'>${esc(it.i||'')}</div>${it.tip?`<i>💡 ${esc(it.tip)}</i><br>`:''}<button class='btn' onclick='act(0,${k})'>Directions</button> ${it.id?`<button class='btn' onclick='act(1,${k})'>Write Review</button> `:''}<button class='btn' onclick='act(2,${k})'>Log Expense Here</button>`)}
+window.act=(a,k)=>{const it=REG[k];a===0?route(it.la,it.lo,it.n):a===1?review(it.id):logHere(it.la,it.lo,it.n)};
+function draw(){if(!layer)return;layer.clearLayers();REG=[];if(flt!=='fr')items().filter(i=>flt==='all'||i.t===flt).forEach(i=>mk(i).addTo(layer));frd()}
+function friends(){const r=ref();return S.people.slice(1).map((p,i)=>{if(!F[p])F[p]={lat:r.lat+(i+1)*.004*(i%2?-1:1),lng:r.lng+(i+1)*.005,bat:45+Math.round(Math.random()*50),st:['Exploring 🚶','At a café ☕','Heading to hotel 🏨','Taking photos 📸'][i%4],seen:Date.now()};return[p,F[p]]})}
+function fp(p){const f=F[p],r=ref();return `<b>${esc(p)}</b> is ${dt(hv(r.lat,r.lng,f.lat,f.lng))} away<div class='mu'>${f.st} · 🔋${f.bat}% · seen ${Math.round((Date.now()-f.seen)/1000)}s ago</div>`}
+function frd(){friends().forEach(([p,f])=>{const show=flt==='all'||flt==='fr';let m=FM[p];if(!show){m&&map.removeLayer(m);return}if(!m)m=FM[p]=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:`<div class='av' style='background:${AV(p)}'>${esc(p[0])}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:500}).bindPopup(()=>fp(p));m.setLatLng([f.lat,f.lng]);if(!map.hasLayer(m))m.addTo(map)})}
+function drawer(){const r=ref(),fl=friends(),u=location.href.split(/[?#]/)[0]+`?trip=atlasway&lat=${r.lat.toFixed(5)}&lng=${r.lng.toFixed(5)}&t=${Date.now()}`,tx=encodeURIComponent('Follow my live location on ATLASWAY: '+u);$('dr').innerHTML=`<button onclick="$('dr').classList.remove('open')" style='float:right'>✕</button><b>👥 Friends Radar</b><div class='mu'>Demo companions (simulated positions)</div>`+fl.map(([p,f],i)=>`<div class='flow' style='display:block'><div style='display:flex;gap:8px;align-items:center'><div class='av' style='background:${AV(p)}'>${esc(p[0])}</div><div><b>${esc(p)}</b> is ${dt(hv(r.lat,r.lng,f.lat,f.lng))} away<div class='mu'>${f.st} · 🔋${f.bat}% · ${Math.round((Date.now()-f.seen)/1000)}s ago</div></div></div><div style='margin-top:6px;display:flex;gap:4px;flex-wrap:wrap'><button class='btn' onclick='fly(${i})'>Locate on Map</button><button class='btn' onclick='rt(${i})'>Route</button><a class='btn' style='text-decoration:none' target='_blank' rel='noopener' href='https://wa.me/?text=${encodeURIComponent('Hey '+p+'! Where are you?')}'>WhatsApp</a></div></div>`).join('')+`<hr><b>📡 Share my live location</b><input readonly value='${u}' onfocus='this.select()'><div style='margin-top:6px;display:flex;gap:4px;flex-wrap:wrap'><button class='btn' onclick="navigator.clipboard.writeText(this.parentNode.previousSibling.value).then(()=>toast('Link copied'),()=>toast('Copy failed'))">Copy</button><a class='btn' style='text-decoration:none' target='_blank' rel='noopener' href='https://wa.me/?text=${tx}'>WhatsApp</a><a class='btn' style='text-decoration:none' target='_blank' rel='noopener' href='https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent('My live location on ATLASWAY')}'>Telegram</a></div>`}
+window.fly=i=>{const[p,f]=friends()[i];map.flyTo([f.lat,f.lng],17);FM[p]&&FM[p].openPopup()};window.rt=i=>{const[p,f]=friends()[i];route(f.lat,f.lng,p+' (friend)')};
+window.clr=()=>{routeL.forEach(l=>map.removeLayer(l));routeL=[];$('rc').classList.add('hid')};
+window.route=async(la,lo,n)=>{const a=ref();clr();let pts,d,s,est=0;try{const c=new AbortController();setTimeout(()=>c.abort(),6000);const j=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${lo},${la}?overview=full&geometries=geojson`,{signal:c.signal})).json()).routes[0];pts=j.geometry.coordinates.map(c=>[c[1],c[0]]);d=j.distance;s=j.duration}catch(e){est=1;const m=[(a.lat+la)/2+(lo-a.lng)*.18,(a.lng+lo)/2-(la-a.lat)*.18];pts=Array.from({length:41},(_,i)=>{const t=i/40,u=1-t;return[u*u*a.lat+2*u*t*m[0]+t*t*la,u*u*a.lng+2*u*t*m[1]+t*t*lo]});d=hv(a.lat,a.lng,la,lo)*1.3;s=d/9.7}
+routeL=[L.polyline(pts,{color:'#38bdf8',weight:13,opacity:.25}).addTo(map),L.polyline(pts,{color:'#6366f1',weight:5,lineCap:'round',dashArray:est?'1 10':null}).addTo(map)];map.fitBounds(routeL[1].getBounds(),{padding:[70,70]});$('rc').classList.remove('hid');$('rc').innerHTML=`<b>➡ ${esc(n)}</b><div>${(d/1000).toFixed(1)} km · ~${Math.max(1,Math.round(s/60))} min drive${est?' (estimated, curved path)':''}</div><div style='margin-top:6px;display:flex;gap:6px'><a class='btn' style='text-decoration:none' target='_blank' rel='noopener' href='https://www.google.com/maps/dir/?api=1&destination=${la},${lo}'>Open in Google Maps</a><button onclick='clr()'>✕</button></div>`};
+const go=(la,lo,n)=>{map.flyTo([la,lo],15,{duration:1.6});L.popup().setLatLng([la,lo]).setContent(`<b>${esc(n)}</b><br><button class='btn' onclick='route(${la},${lo},"Search result")'>Directions</button> <button class='btn' onclick='logHere(${la},${lo})'>Log Expense Here</button>`).openOn(map)};
+async function search(){const q=$('q').value.trim();if(!q)return;toast('Searching…');try{const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q))).json();if(!j.length)return toast('No results found');go(+j[0].lat,+j[0].lon,j[0].display_name)}catch(e){const l=items().find(i=>i.n.toLowerCase().includes(q.toLowerCase()));l?go(l.la,l.lo,l.n):toast('Live search unavailable here — no local match')}}
+async function scan(){if(map.getZoom()<13)return toast('Zoom in (13+) to scan');const b=map.getBounds(),bb=`${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;toast('📡 Scanning live OSM data…');try{const j=await(await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:15];(node['amenity'~'^(hospital|fuel|cafe)$'](${bb});node['tourism'='hotel'](${bb}););out 80;`)})).json();dyn=j.elements.map(e=>({n:e.tags.name||e.tags.amenity||'Hotel',t:e.tags.amenity==='hospital'?'hosp':e.tags.amenity==='fuel'?'fuel':e.tags.amenity==='cafe'?'Cafes':'Hotels',la:e.lat,lo:e.lon,i:'Live OSM'+(e.tags.opening_hours?' · '+e.tags.opening_hours:'')}));draw();toast(`Found ${dyn.length} places`)}catch(e){toast('Live scan unavailable (network blocked)')}}
+function setBase(k){if(base)map.removeLayer(base);base=L.tileLayer(LAY[k][0],{maxZoom:19,attribution:LAY[k][1],subdomains:'abc'}).addTo(map);document.querySelectorAll('#lay button').forEach(b=>b.classList.toggle('on',b.textContent===k))}
+function live(){if(!navigator.geolocation)return toast('Geolocation not supported');if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;return toast('Live tracking off')}toast('Locating…');watch=navigator.geolocation.watchPosition(p=>{const first=!me;me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(!meM){meM=L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:`<div class='pin-user-live'></div>`,iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:900}).addTo(map).bindPopup('You are here');accC=L.circle([me.lat,me.lng],{radius:me.acc,color:'#3b82f6',weight:1,fillOpacity:.12}).addTo(map)}else{meM.setLatLng([me.lat,me.lng]);accC.setLatLng([me.lat,me.lng]).setRadius(me.acc)}if(first){Object.values(FM).forEach(m=>map.removeLayer(m));FM={};F={};map.flyTo([me.lat,me.lng],15);frd()}if($('dr').classList.contains('open'))drawer()},e=>toast('Location error: '+e.message),{enableHighAccuracy:true,maximumAge:5000,timeout:10000})}
+drawMap=function(){if(!map){map=L.map('map',{doubleClickZoom:false}).setView([26.92,75.82],12);layer=L.layerGroup().addTo(map);$('lay').innerHTML=Object.keys(LAY).map(k=>`<button>${k}</button>`).join('');$('lay').onclick=e=>LAY[e.target.textContent]&&setBase(e.target.textContent);setBase('Streets');$('chips').innerHTML=TY.map(t=>`<button data-k='${t[0]}'>${t[1]}</button>`).join('');const hl=()=>document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.k===flt));hl();$('chips').onclick=e=>{const k=e.target.dataset.k;if(!k)return;flt=k;hl();draw();if(k==='fr'){drawer();$('dr').classList.add('open')}};$('qb').onclick=search;$('q').onkeydown=e=>e.key==='Enter'&&search();$('bscan').onclick=scan;$('bme').onclick=live;$('bfr').onclick=()=>{drawer();$('dr').classList.toggle('open')};
+map.on('dblclick',e=>{const la=e.latlng.lat.toFixed(5),lo=e.latlng.lng.toFixed(5);if(pin)map.removeLayer(pin);pin=L.marker(e.latlng,{icon:L.divIcon({className:'',html:`<div class='pk' style='background:#ec4899'>📍</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindPopup(`<b>Dropped pin</b><br>${la}, ${lo}<br><button class='btn' onclick='route(${la},${lo},"Dropped pin")'>Directions</button> <button class='btn' onclick='logHere(${la},${lo})'>Log Expense Here</button>`).openPopup()});
+setInterval(()=>{friends().forEach(([p,f])=>{f.lat+=(Math.random()-.5)*.0004;f.lng+=(Math.random()-.5)*.0004;f.seen=Date.now();if(Math.random()<.1)f.bat=Math.max(5,f.bat-1)});frd();if($('dr').classList.contains('open'))drawer()},4000)}draw()};
+const PROJ={
+'README.md':String.raw`# ATLASWAY - Trip Budget Planner & Live Guide
+
+Tagline: The Smart Way to Journey & Split.
+
+## Components
+
+- frontend/        Single-page app (HTML, CSS, vanilla JS). Expense logging, 4 split modes, settlements, Bayesian-ranked guide, Leaflet map, friends radar. Works standalone on localStorage.
+- backend-python/  FastAPI REST API: trip expenses + greedy settlement.
+- backend-java/    TripBudgetPlanner.java: the same domain model and algorithm for JVM services.
+- backend-cpp/     settlement.cpp: high-performance version with built-in test cases.
+
+## How they fit together
+
+All three backends implement the same greedy cash-flow debt minimization, so results match whichever one you use:
+
+1. Net balance per person = total paid - total owed (kept in integer cents to avoid rounding drift).
+2. Repeatedly match the largest debtor with the largest creditor and transfer min(debt, credit).
+3. Each step settles at least one person, so N people need at most N-1 transfers.
+
+Shared JSON contract:
+
+    expense:     {"title": "Dinner", "amount": 90.0, "payer": "Alex", "owed": {"Alex": 30, "Maya": 30, "Sam": 30}}
+    settlements: [{"from": "Maya", "to": "Alex", "amount": 30.0}]
+
+The frontend computes everything locally. To use a backend instead, POST each expense to /expenses and render GET /settlements.
+Use Python for a quick API, Java if you are on the JVM, and C++ for bulk or embedded settlement.
+
+## Run
+
+    # frontend
+    open frontend/index.html          (or: cd frontend && python -m http.server 8000)
+
+    # python API (docs at http://localhost:8000/docs)
+    cd backend-python && pip install -r requirements.txt && uvicorn app:app --reload
+
+    # java demo (JDK 17+)
+    cd backend-java && javac TripBudgetPlanner.java && java TripBudgetPlanner
+
+    # c++ tests (C++17)
+    cd backend-cpp && cmake -B build && cmake --build build && ./build/settlement
+
+Notes: live map tiles, address search, routing and the POI scanner need internet access. Friend positions in the radar are simulated.
+`,
+'frontend/README.md':String.raw`# ATLASWAY frontend
+
+No build step.
+
+    open index.html
+    # or serve it
+    python -m http.server 8000
+
+Deploy to Vercel/GitHub Pages: keep index.html at the repo root, Framework Preset = Other, no build command.
+Data is saved in the browser (localStorage). Map tiles, search, routing and the POI scan need internet.
+`,
+'backend-python/requirements.txt':'fastapi\nuvicorn\npydantic\n',
+'backend-python/app.py':String.raw`"""ATLASWAY trip budget API (FastAPI, in-memory). Run: uvicorn app:app --reload"""
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="ATLASWAY API")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+EXPENSES: list[dict] = []
+
+
+class Expense(BaseModel):
+    title: str
+    amount: float = Field(gt=0)
+    payer: str
+    owed: dict[str, float]  # per-person share; must sum to amount
+
+
+def settle(expenses):
+    """Greedy debt minimization: at most N-1 transfers. Works in integer cents."""
+    bal = {}
+    for e in expenses:
+        bal[e["payer"]] = bal.get(e["payer"], 0) + round(e["amount"] * 100)
+        for p, v in e["owed"].items():
+            bal[p] = bal.get(p, 0) - round(v * 100)
+    cr = [[p, v] for p, v in bal.items() if v > 0]
+    de = [[p, -v] for p, v in bal.items() if v < 0]
+    out = []
+    while cr and de:
+        cr.sort(key=lambda x: -x[1])
+        de.sort(key=lambda x: -x[1])
+        m = min(cr[0][1], de[0][1])
+        out.append({"from": de[0][0], "to": cr[0][0], "amount": m / 100})
+        cr[0][1] -= m
+        de[0][1] -= m
+        cr = [x for x in cr if x[1]]
+        de = [x for x in de if x[1]]
+    return out
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "expenses": len(EXPENSES)}
+
+
+@app.post("/expenses")
+def add_expense(e: Expense):
+    if abs(sum(e.owed.values()) - e.amount) > 0.01:
+        raise HTTPException(422, "Shares must sum to the amount")
+    EXPENSES.append(e.model_dump())
+    return {"count": len(EXPENSES)}
+
+
+@app.get("/expenses")
+def list_expenses():
+    return EXPENSES
+
+
+@app.delete("/expenses")
+def clear_expenses():
+    EXPENSES.clear()
+    return {"count": 0}
+
+
+@app.get("/settlements")
+def settlements():
+    return settle(EXPENSES)
+`,
+'backend-java/TripBudgetPlanner.java':String.raw`import java.util.*;
+
+/** ATLASWAY trip data model + greedy minimal-debt settlement. Run: javac TripBudgetPlanner.java && java TripBudgetPlanner */
+public class TripBudgetPlanner {
+    public record Expense(String title, String payer, long cents, Map<String, Long> owed) {}
+    public record Transfer(String from, String to, long cents) {
+        @Override public String toString() { return String.format("%s pays %s $%.2f", from, to, cents / 100.0); }
+    }
+
+    private final List<Expense> expenses = new ArrayList<>();
+
+    /** Equal split; leftover cents go to the first people so shares always sum exactly. */
+    public void addEqual(String title, String payer, double amount, List<String> people) {
+        long total = Math.round(amount * 100), base = total / people.size(), rem = total % people.size();
+        Map<String, Long> owed = new LinkedHashMap<>();
+        for (int i = 0; i < people.size(); i++) owed.put(people.get(i), base + (i < rem ? 1 : 0));
+        expenses.add(new Expense(title, payer, total, owed));
+    }
+
+    public void addExact(String title, String payer, Map<String, Double> shares) {
+        Map<String, Long> owed = new LinkedHashMap<>();
+        long total = 0;
+        for (var e : shares.entrySet()) { long c = Math.round(e.getValue() * 100); owed.put(e.getKey(), c); total += c; }
+        expenses.add(new Expense(title, payer, total, owed));
+    }
+
+    public Map<String, Long> balances() {
+        Map<String, Long> bal = new TreeMap<>();
+        for (Expense e : expenses) {
+            bal.merge(e.payer(), e.cents(), Long::sum);
+            e.owed().forEach((p, v) -> bal.merge(p, -v, Long::sum));
+        }
+        return bal;
+    }
+
+    /** Greedy: largest debtor pays largest creditor. At most N-1 transfers. */
+    public List<Transfer> settle() {
+        List<long[]> cr = new ArrayList<>(), de = new ArrayList<>();
+        List<String> names = new ArrayList<>(balances().keySet());
+        Map<String, Long> bal = balances();
+        for (int i = 0; i < names.size(); i++) {
+            long v = bal.get(names.get(i));
+            if (v > 0) cr.add(new long[]{i, v}); else if (v < 0) de.add(new long[]{i, -v});
+        }
+        List<Transfer> out = new ArrayList<>();
+        while (!cr.isEmpty() && !de.isEmpty()) {
+            cr.sort((a, b) -> Long.compare(b[1], a[1]));
+            de.sort((a, b) -> Long.compare(b[1], a[1]));
+            long m = Math.min(cr.get(0)[1], de.get(0)[1]);
+            out.add(new Transfer(names.get((int) de.get(0)[0]), names.get((int) cr.get(0)[0]), m));
+            cr.get(0)[1] -= m; de.get(0)[1] -= m;
+            cr.removeIf(x -> x[1] == 0); de.removeIf(x -> x[1] == 0);
+        }
+        return out;
+    }
+
+    public static void main(String[] args) {
+        TripBudgetPlanner t = new TripBudgetPlanner();
+        List<String> crew = List.of("Alex", "Maya", "Sam");
+        t.addEqual("Hotel", "Alex", 240.00, crew);
+        t.addEqual("Dinner", "Maya", 90.00, crew);
+        t.addExact("Taxi", "Sam", Map.of("Alex", 10.0, "Maya", 25.0));
+        List<Transfer> plan = t.settle();
+        plan.forEach(System.out::println);
+        if (plan.size() > crew.size() - 1) throw new AssertionError("more than N-1 transfers");
+        System.out.println("OK: " + plan.size() + " transfer(s) for " + crew.size() + " people");
+    }
+}
+`,
+'backend-cpp/settlement.cpp':String.raw`// Greedy cash-flow debt minimization (<= N-1 transfers), integer cents. C++17.
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <string>
+#include <vector>
+
+struct Transfer { std::string from, to; long long cents; };
+using Balances = std::map<std::string, long long>;
+
+std::vector<Transfer> settle(const Balances& bal) {
+    std::vector<std::pair<std::string, long long>> cr, de;
+    for (const auto& [p, v] : bal) {
+        if (v > 0) cr.push_back({p, v});
+        else if (v < 0) de.push_back({p, -v});
+    }
+    auto cmp = [](const auto& a, const auto& b) { return a.second < b.second; };
+    std::vector<Transfer> out;
+    while (!cr.empty() && !de.empty()) {
+        auto c = std::max_element(cr.begin(), cr.end(), cmp);
+        auto d = std::max_element(de.begin(), de.end(), cmp);
+        long long m = std::min(c->second, d->second);
+        out.push_back({d->first, c->first, m});
+        c->second -= m;
+        d->second -= m;
+        if (c->second == 0) cr.erase(c);
+        if (d->second == 0) de.erase(d);
+    }
+    return out;
+}
+
+static int failures = 0;
+
+void check(const char* name, const Balances& bal) {
+    long long sum = 0;
+    for (const auto& kv : bal) sum += kv.second;
+    auto plan = settle(bal);
+    Balances after = bal;
+    for (const auto& t : plan) { after[t.from] += t.cents; after[t.to] -= t.cents; }
+    bool zero = true;
+    for (const auto& kv : after) zero = zero && kv.second == 0;
+    bool ok = sum == 0 && zero && plan.size() + 1 <= std::max<size_t>(bal.size(), 1) + 0;
+    std::printf("[%s] %s: %zu transfer(s) for %zu people\n", ok ? "PASS" : "FAIL", name, plan.size(), bal.size());
+    for (const auto& t : plan) std::printf("    %s pays %s $%.2f\n", t.from.c_str(), t.to.c_str(), t.cents / 100.0);
+    if (!ok) failures++;
+}
+
+int main() {
+    check("one payer, equal split", {{"Alex", 9000}, {"Maya", -4500}, {"Sam", -4500}});
+    check("chain collapses to one transfer", {{"A", 100}, {"B", 0}, {"C", -100}});
+    check("five people", {{"A", 5000}, {"B", 3000}, {"C", -2000}, {"D", -4000}, {"E", -2000}});
+    check("already settled", {{"A", 0}, {"B", 0}});
+    std::puts(failures ? "SOME TESTS FAILED" : "ALL TESTS PASSED");
+    return failures ? EXIT_FAILURE : EXIT_SUCCESS;
+}
+`,
+'backend-cpp/CMakeLists.txt':'cmake_minimum_required(VERSION 3.10)\nproject(atlasway_settlement CXX)\nset(CMAKE_CXX_STANDARD 17)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_executable(settlement settlement.cpp)\nenable_testing()\nadd_test(NAME settlement COMMAND settlement)\n# Without CMake: g++ -std=c++17 -O2 settlement.cpp -o settlement && ./settlement\n'};
+async function srcHtml(){try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('const CUR=')&&t.includes('const PROJ='))return t}}catch(e){}
+const d=document.documentElement.cloneNode(true);d.querySelectorAll('#fx').forEach(n=>n.remove());['feed','list','set','chips','lay','dr','sp','rc','toast','rtg'].forEach(i=>{const n=d.querySelector('#'+i);if(n)n.innerHTML=''});const m=d.querySelector('#map');if(m){m.innerHTML='';m.removeAttribute('class');m.removeAttribute('style')}['exp','guide','mapv'].forEach(i=>d.querySelector('#'+i).classList.toggle('hid',i!=='exp'));return '<!DOCTYPE html>\n'+d.outerHTML}
+$('zipb').onclick=async()=>{const b=$('zipb'),t=b.textContent,msg=m=>{b.textContent=m;setTimeout(()=>b.textContent=t,2500)};if(!window.JSZip)return msg('JSZip unavailable');b.disabled=true;b.textContent='Preparing…';try{const z=new JSZip();z.file('frontend/index.html',await srcHtml());for(const k in PROJ)z.file(k,PROJ[k]);const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});const dl=window.claude?await claude.use('downloads'):null;if(dl)await dl.save({filename:'atlasway-project.zip',data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='atlasway-project.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}msg('Downloaded ✓')}catch(e){msg(e&&e.code==='declined'?'Cancelled':'Download failed')}b.disabled=false};
+render();
+</script></body></html>
