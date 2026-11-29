@@ -1,10 +1,7 @@
-# ATLASWAY frontend
+# ATLASWAY
 
-No build step.
+- `index.html` — complete frontend (open directly, or deploy to Vercel; Framework Preset: Other, no build command)
+- `backend-python/` — FastAPI + SQLAlchemy + SQLite: `pip install -r requirements.txt` then `uvicorn main:app --reload` (docs at /docs)
+- `backend-java/` — Spring Boot 3 + JPA (H2): `mvn spring-boot:run` (port 8080)
 
-    open index.html
-    # or serve it
-    python -m http.server 8000
-
-Deploy to Vercel/GitHub Pages: keep index.html at the repo root, Framework Preset = Other, no build command.
-Data is saved in the browser (localStorage). Map tiles, search, routing and the POI scan need internet.
+The frontend currently runs standalone on localStorage and is not yet wired to either API.
